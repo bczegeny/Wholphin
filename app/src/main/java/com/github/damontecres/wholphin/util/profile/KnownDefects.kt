@@ -35,8 +35,21 @@ private val modelsWithHi10P52Support =
         "AFTMM", // Fire TV Stick 4K - 1st Gen (2018)
     )
 
+/**
+ * List of device models with unreported Dolby Vision Profile 7 support.
+ *
+ * MediaCodec does not report Profile 7 (enhancement layer) support on these devices, but they
+ * direct play Profile 7 streams by decoding the base layer with the Dolby Vision RPU.
+ * Ported from jellyfin-androidtv (#5652).
+ */
+private val modelsWithUnreportedDoviProfile7Support =
+    listOf(
+        "SHIELD Android TV", // NVIDIA Shield TV Pro 2019 (mdarcy)
+    )
+
 object KnownDefects {
     val hevcDoviHdr10PlusBug = Build.MODEL in modelsWithDoViHdr10PlusBug
     val eac3HlsPassthroughBug = Build.MODEL in modelsWithEac3TsPassthroughBug
     val supportsHi10P52 = Build.MODEL in modelsWithHi10P52Support
+    val unreportedDoviProfile7Support = Build.MODEL in modelsWithUnreportedDoviProfile7Support
 }

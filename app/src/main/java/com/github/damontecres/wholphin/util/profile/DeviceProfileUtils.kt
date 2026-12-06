@@ -75,6 +75,7 @@ fun createDeviceProfile(
     forceEnabledHdr: Set<String>,
     forceDisabledHdr: Set<String>,
     directPlayInvalidDolbyVision: Boolean,
+    unreportedDoviProfile7Support: Boolean = KnownDefects.unreportedDoviProfile7Support,
 ) = buildDeviceProfile {
     val isAC3Enabled = overrides.ac3Supported
     val downMixAudio = overrides.downmixStereo
@@ -505,7 +506,14 @@ fun createDeviceProfile(
             }
 
             if (!supportsHevcDolbyVisionEL) {
-                if (jellyfinTenEleven) {
+                // Some devices (e.g. Shield TV Pro 2019) play Profile 7 via the base layer + RPU
+                // without reporting enhancement layer support
+                val playsProfile7Anyway =
+                    unreportedDoviProfile7Support &&
+                        supportsHevcDolbyVision &&
+                        supportsHevcMain10 &&
+                        supportsHevcHDR10
+                if (jellyfinTenEleven && !playsProfile7Anyway) {
                     add(WholphinVideoRangeType.DOVI_WITH_EL.serialName)
                     if (!supportsHevcHDR10Plus && !KnownDefects.hevcDoviHdr10PlusBug) {
                         add(WholphinVideoRangeType.DOVI_WITH_EL_HDR10_PLUS.serialName)
